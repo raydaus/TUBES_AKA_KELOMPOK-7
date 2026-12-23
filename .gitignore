@@ -40,6 +40,10 @@ Thumbs.db
 # Dataset (rating.csv terlalu besar untuk GitHub)
 movie.csv
 rating.csv
+genome_scores.csv
+genome_tags.csv
+link.csv
+tag.csv
 
 # File hasil program
 running_time_results.csv
