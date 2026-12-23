@@ -30,5 +30,20 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
+
+# Dataset (rating.csv terlalu besar untuk GitHub)
+movie.csv
+rating.csv
+
+# File hasil program
+running_time_results.csv
+running_time_chart.svg
+case_results.csv
+case_chart.svg
+film_sorted_by_avg_rating_go.csv
