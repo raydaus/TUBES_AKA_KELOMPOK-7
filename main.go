@@ -20,29 +20,11 @@ type Movie struct {
 	RatingCount int
 }
 
-// [ALGORITMA SORTING] Average: Menghitung rata-rata rating sebuah film, dipakai sebagai
-// kunci pengurutan.
-//
-// I.S. : m berisi RatingSum dan RatingCount (> 0)
-// F.S. : Mengembalikan rata-rata rating; m tidak berubah
-// Parameter:
-//   - m : film yang dihitung
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func (m Movie) Average() float64 {
 	return m.RatingSum / float64(m.RatingCount)
 }
 
-// [ALGORITMA SORTING] comesBefore: Menentukan urutan dua film: rata-rata menurun, lalu
-// jumlah rating menurun, lalu movieId menaik.
-//
-// I.S. : a dan b adalah film dengan minimal satu rating
-// F.S. : Mengembalikan true bila a harus berada sebelum b (atau ID sama)
-// Parameter:
-//   - a : film pertama
-//   - b : film pembanding
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Urutan: rata-rata menurun, jumlah rating menurun, lalu movieId menaik.
 func comesBefore(a, b Movie) bool {
 	if a.Average() != b.Average() {
 		return a.Average() > b.Average()
@@ -53,19 +35,8 @@ func comesBefore(a, b Movie) bool {
 	return a.ID <= b.ID
 }
 
-// ------------------------------------------------------------ Algoritma
+// Algoritma
 
-// [ALGORITMA SORTING] merge: Menggabungkan left dan right (keduanya sudah terurut) ke
-// dalam dst. Dipakai versi iteratif dan rekursif.
-//
-// I.S. : left dan right terurut; dst slice tujuan
-// F.S. : Mengembalikan dst yang sudah ditambah gabungan terurut left dan right
-// Parameter:
-//   - dst : slice penampung hasil
-//   - left : bagian kiri
-//   - right : bagian kanan
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func merge(dst, left, right []Movie) []Movie {
 	i, j := 0, 0
 	for i < len(left) && j < len(right) {
@@ -82,16 +53,7 @@ func merge(dst, left, right []Movie) []Movie {
 	return dst
 }
 
-// [ALGORITMA SORTING] mergeSortRecursive: Merge Sort rekursif (top-down). Menyiapkan
-// salinan data dan buffer sekali saja, lalu memanggil sortInto, supaya yang dibandingkan
-// adalah cara membagi masalah, bukan cara alokasi memori.
-//
-// I.S. : movies berisi data film dalam urutan sembarang
-// F.S. : Mengembalikan salinan yang terurut; movies tidak berubah
-// Parameter:
-//   - movies : daftar film yang akan diurutkan
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Buffer dialokasikan sekali agar perbandingan dengan versi iteratif adil.
 func mergeSortRecursive(movies []Movie) []Movie {
 	result := make([]Movie, len(movies))
 	copy(result, movies)
@@ -101,17 +63,7 @@ func mergeSortRecursive(movies []Movie) []Movie {
 	return result
 }
 
-// [ALGORITMA SORTING] sortInto: Bagian rekursif: mengurutkan src ke dalam dst dengan
-// membagi dua lalu menggabungkan. Saat dipanggil keduanya berisi data yang sama, dan
-// perannya bertukar di setiap tingkat rekursi.
-//
-// I.S. : src dan dst sama panjang dan berisi data yang sama
-// F.S. : dst terurut; isi src boleh berubah
-// Parameter:
-//   - src : array kerja sumber
-//   - dst : array tujuan hasil
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Peran src dan dst bertukar di tiap tingkat rekursi.
 func sortInto(src, dst []Movie) {
 	if len(dst) <= 1 {
 		return
@@ -122,15 +74,7 @@ func sortInto(src, dst []Movie) {
 	merge(dst[:0], src[:middle], src[middle:])
 }
 
-// [ALGORITMA SORTING] mergeSortIterative: Merge Sort iteratif (bottom-up). Menggabungkan
-// blok berukuran 1, 2, 4, 8, dst. tanpa rekursi.
-//
-// I.S. : movies berisi data film dalam urutan sembarang
-// F.S. : Mengembalikan salinan yang terurut; movies tidak berubah
-// Parameter:
-//   - movies : daftar film yang akan diurutkan
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Bottom-up: menggabungkan blok berukuran 1, 2, 4, dst.
 func mergeSortIterative(movies []Movie) []Movie {
 	current := make([]Movie, len(movies))
 	copy(current, movies)
@@ -148,28 +92,11 @@ func mergeSortIterative(movies []Movie) []Movie {
 	return current
 }
 
-// ------------------------------------------------------------ Kasus uji
+// Kasus uji
 
-// [KASUS UJI] splitRecursive: Menentukan titik bagi (panjang bagian kiri) versi
-// rekursif, yaitu n/2.
-//
-// I.S. : n >= 2
-// F.S. : Mengembalikan panjang bagian kiri, yaitu n/2
-// Parameter:
-//   - n : jumlah elemen yang dibagi
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func splitRecursive(n int) int { return n / 2 }
 
-// [KASUS UJI] splitIterative: Menentukan titik bagi versi iteratif, yaitu pangkat 2
-// terbesar yang lebih kecil dari n.
-//
-// I.S. : n >= 2
-// F.S. : Mengembalikan pangkat 2 terbesar yang lebih kecil dari n
-// Parameter:
-//   - n : jumlah elemen yang dibagi
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Pangkat 2 terbesar yang lebih kecil dari n.
 func splitIterative(n int) int {
 	width := 1
 	for width*2 < n {
@@ -178,16 +105,6 @@ func splitIterative(n int) int {
 	return width
 }
 
-// [KASUS UJI] bestCase: Menyusun data terurut menjadi input kasus terbaik (perbandingan
-// paling sedikit).
-//
-// I.S. : sorted sudah terurut
-// F.S. : Mengembalikan susunan baru kasus terbaik; sorted tidak berubah
-// Parameter:
-//   - sorted : daftar film terurut
-//   - split : fungsi penentu titik bagi
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func bestCase(sorted []Movie, split func(int) int) []Movie {
 	n := len(sorted)
 	if n <= 1 {
@@ -200,16 +117,7 @@ func bestCase(sorted []Movie, split func(int) int) []Movie {
 	return append(bestCase(sorted[n-k:], split), bestCase(sorted[:n-k], split)...)
 }
 
-// [KASUS UJI] worstCase: Menyusun input kasus terburuk dengan membagi elemen
-// berselang-seling, sehingga tiap penggabungan butuh n-1 perbandingan.
-//
-// I.S. : sorted sudah terurut
-// F.S. : Mengembalikan susunan baru kasus terburuk; sorted tidak berubah
-// Parameter:
-//   - sorted : daftar film terurut
-//   - split : fungsi penentu titik bagi
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
+// Bagi elemen berselang-seling agar tiap merge butuh n-1 perbandingan.
 func worstCase(sorted []Movie, split func(int) int) []Movie {
 	n := len(sorted)
 	if n <= 1 {
@@ -232,16 +140,6 @@ func worstCase(sorted []Movie, split func(int) int) []Movie {
 	return append(worstCase(left, split), worstCase(right, split)...)
 }
 
-// [KASUS UJI] countComparisons: Menghitung jumlah perbandingan elemen, terpisah dari
-// pengukuran waktu.
-//
-// I.S. : movies berisi data film sembarang
-// F.S. : Mengembalikan hasil terurut dan jumlah perbandingan
-// Parameter:
-//   - movies : daftar film yang diuji
-//   - split : fungsi penentu titik bagi
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func countComparisons(movies []Movie, split func(int) int) ([]Movie, int) {
 	if len(movies) <= 1 {
 		return movies, 0
@@ -261,16 +159,8 @@ func countComparisons(movies []Movie, split func(int) int) ([]Movie, int) {
 	return merged, leftCount + rightCount + i + j
 }
 
-// ------------------------------------------------------------ Data
+// Data
 
-// [DATA / FILE] loadTitles: Membaca movie.csv menjadi peta movieId ke judul.
-//
-// I.S. : File CSV judul belum dibaca
-// F.S. : Mengembalikan peta ID ke judul, atau error
-// Parameter:
-//   - path : lokasi movie.csv
-//
-// Library: os (Open); encoding/csv (NewReader); io (EOF); fmt (Errorf); strconv (Atoi)
 func loadTitles(path string) (map[int]string, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -279,7 +169,7 @@ func loadTitles(path string) (map[int]string, error) {
 	defer file.Close()
 
 	reader := csv.NewReader(file)
-	reader.LazyQuotes = true // beberapa judul memakai tanda kutip tidak standar
+	reader.LazyQuotes = true // sebagian judul memakai tanda kutip tidak standar
 
 	if _, err := reader.Read(); err != nil { // lewati header
 		return nil, err
@@ -307,16 +197,6 @@ func loadTitles(path string) (map[int]string, error) {
 	return titles, nil
 }
 
-// [DATA / FILE] loadRatings: Membaca rating.csv, lalu menjumlahkan rating dan jumlah
-// rating tiap film.
-//
-// I.S. : File CSV rating belum dibaca
-// F.S. : Mengembalikan statistik per film dan total rating, atau error
-// Parameter:
-//   - path : lokasi rating.csv
-//
-// Library: os (Open); encoding/csv (NewReader); io (EOF); fmt (Errorf); strconv (Atoi,
-// ParseFloat)
 func loadRatings(path string) (map[int]*Movie, int, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -366,15 +246,6 @@ func loadRatings(path string) (map[int]*Movie, int, error) {
 	return movies, totalRatings, nil
 }
 
-// [DATA / FILE] loadMovies: Menggabungkan judul dan rating menjadi daftar film yang
-// punya rating, urut movieId menaik.
-//
-// I.S. : Data belum dimuat
-// F.S. : Mengembalikan daftar film dan total rating, atau error
-// Parameter:
-//   - dataDir : folder berisi movie.csv dan rating.csv
-//
-// Library: fmt (Errorf)
 func loadMovies(dataDir string) ([]Movie, int, error) {
 	titles, err := loadTitles(dataDir + "/movie.csv")
 	if err != nil {
@@ -411,15 +282,6 @@ func loadMovies(dataDir string) ([]Movie, int, error) {
 	return movies, totalRatings, nil
 }
 
-// [DATA / FILE] saveCSV: Menyimpan daftar film yang sudah terurut ke file CSV.
-//
-// I.S. : movies sudah terurut
-// F.S. : File CSV tertulis, atau mengembalikan error
-// Parameter:
-//   - path : nama file hasil
-//   - movies : daftar film yang disimpan
-//
-// Library: os (Create); encoding/csv (NewWriter); strconv (Itoa); fmt (Sprintf)
 func saveCSV(path string, movies []Movie) error {
 	file, err := os.Create(path)
 	if err != nil {
@@ -442,24 +304,15 @@ func saveCSV(path string, movies []Movie) error {
 	return writer.Error()
 }
 
-// ------------------------------------------------------------ Pengukuran
+// Pengukuran
 
 type Result struct {
 	N           int
-	RecursiveUS float64 // rata-rata waktu per eksekusi, dalam mikrodetik
+	RecursiveUS float64
 	IterativeUS float64
 }
 
-// [PENGUKURAN] measure: Mengukur rata-rata waktu eksekusi (mikrodetik), diambil dari
-// kelompok tercepat di antara 5 kelompok agar tahan noise.
-//
-// I.S. : input tidak kosong
-// F.S. : Mengembalikan waktu per eksekusi dalam mikrodetik
-// Parameter:
-//   - sortFunc : fungsi sorting yang diukur
-//   - input : data yang diurutkan
-//
-// Library: math (MaxFloat64); time (Now, Since)
+// Ambil rata-rata tercepat (µs) dari 5 batch untuk menekan noise.
 func measure(sortFunc func([]Movie) []Movie, input []Movie) float64 {
 	const batches = 5
 	repeats := min(max(300000/len(input), 1), 5000)
@@ -477,14 +330,6 @@ func measure(sortFunc func([]Movie) []Movie, input []Movie) float64 {
 	return best
 }
 
-// [PENGUKURAN] isSorted: Memeriksa apakah hasil pengurutan sudah benar.
-//
-// I.S. : movies berisi data film sembarang
-// F.S. : Mengembalikan true bila terurut sesuai aturan
-// Parameter:
-//   - movies : daftar film yang diperiksa
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func isSorted(movies []Movie) bool {
 	for i := 1; i < len(movies); i++ {
 		if !comesBefore(movies[i-1], movies[i]) {
@@ -494,15 +339,6 @@ func isSorted(movies []Movie) bool {
 	return true
 }
 
-// [PENGUKURAN] sameOrder: Memeriksa apakah dua daftar film memiliki urutan yang sama.
-//
-// I.S. : a dan b berisi daftar film
-// F.S. : Mengembalikan true bila panjang dan urutan ID sama
-// Parameter:
-//   - a : daftar pertama
-//   - b : daftar kedua
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func sameOrder(a, b []Movie) bool {
 	if len(a) != len(b) {
 		return false
@@ -515,17 +351,6 @@ func sameOrder(a, b []Movie) bool {
 	return true
 }
 
-// [PENGUKURAN] runBenchmark: Memvalidasi dan mengukur kedua algoritma untuk setiap
-// ukuran input.
-//
-// I.S. : Setiap ukuran di sizes antara 1 dan jumlah film
-// F.S. : Mengembalikan hasil pengukuran per ukuran, atau error
-// Parameter:
-//   - movies : seluruh data film
-//   - sizes : daftar ukuran input
-//   - onProgress : fungsi pelapor kemajuan
-//
-// Library: fmt (Errorf)
 func runBenchmark(movies []Movie, sizes []int, onProgress func(done, total, n int)) ([]Result, error) {
 	results := make([]Result, 0, len(sizes))
 	for i, n := range sizes {
@@ -547,15 +372,6 @@ func runBenchmark(movies []Movie, sizes []int, onProgress func(done, total, n in
 	return results, nil
 }
 
-// [DATA / FILE] saveResultsCSV: Menyimpan tabel running time ke file CSV.
-//
-// I.S. : results berisi hasil pengukuran
-// F.S. : File CSV tertulis, atau mengembalikan error
-// Parameter:
-//   - path : nama file hasil
-//   - results : data running time
-//
-// Library: os (Create); encoding/csv (NewWriter); strconv (Itoa); fmt (Sprintf)
 func saveResultsCSV(path string, results []Result) error {
 	file, err := os.Create(path)
 	if err != nil {
@@ -576,26 +392,13 @@ func saveResultsCSV(path string, results []Result) error {
 	return writer.Error()
 }
 
-// Series menyimpan data satu garis pada grafik.
 type Series struct {
 	Name   string
 	Color  string
 	Dashed bool
-	Values []float64 // mikrodetik, sejajar dengan sizes
+	Values []float64
 }
 
-// [DATA / FILE] saveSVG: Menggambar grafik garis running time dan menyimpannya sebagai
-// file SVG.
-//
-// I.S. : sizes tidak kosong dan naik; tiap series sepanjang sizes
-// F.S. : File grafik SVG tertulis, atau mengembalikan error
-// Parameter:
-//   - path : nama file SVG
-//   - title : judul grafik
-//   - sizes : nilai sumbu X
-//   - series : data tiap garis
-//
-// Library: strings (Builder, Join); fmt (Fprintf, Sprintf); os (WriteFile)
 func saveSVG(path, title string, sizes []int, series []Series) error {
 	const width, height = 820, 480
 	const left, right, top, bottom = 90, 30, 60, 70
@@ -659,7 +462,7 @@ func saveSVG(path, title string, sizes []int, series []Series) error {
 	return os.WriteFile(path, []byte(svg.String()), 0o644)
 }
 
-// ------------------------------------------------------------ Tampilan
+// Tampilan
 
 const (
 	reset  = "\033[0m"
@@ -668,8 +471,8 @@ const (
 	red    = "\033[31m"
 	green  = "\033[32m"
 	cyan   = "\033[36m"
-	orange = "\033[38;5;209m" // warna rekursif
-	blue   = "\033[38;5;39m"  // warna iteratif
+	orange = "\033[38;5;209m" // rekursif
+	blue   = "\033[38;5;39m"  // iteratif
 )
 
 const (
@@ -678,33 +481,16 @@ const (
 )
 
 var (
-	isTerminal bool // keluaran ke terminal, bukan ke file atau pipa
-	useColor   bool // warna dan pembersihan layar
+	isTerminal bool
+	useColor   bool
 )
 
-// [TAMPILAN] setupTerminal: Mendeteksi apakah output ke terminal dan apakah warna
-// dipakai.
-//
-// I.S. : isTerminal dan useColor belum ditentukan
-// F.S. : isTerminal dan useColor terisi
-// Parameter: tidak ada
-//
-// Library: os (Stdout, ModeCharDevice, Getenv)
 func setupTerminal() {
 	info, err := os.Stdout.Stat()
 	isTerminal = err == nil && info.Mode()&os.ModeCharDevice != 0
 	useColor = (isTerminal && os.Getenv("NO_COLOR") == "") || os.Getenv("FORCE_COLOR") != ""
 }
 
-// [TAMPILAN] paint: Memberi warna ANSI pada teks.
-//
-// I.S. : text belum diberi warna
-// F.S. : Mengembalikan teks berwarna, atau apa adanya bila warna mati
-// Parameter:
-//   - color : kode warna ANSI
-//   - text : teks yang diwarnai
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func paint(color, text string) string {
 	if !useColor {
 		return text
@@ -712,27 +498,12 @@ func paint(color, text string) string {
 	return color + text + reset
 }
 
-// [TAMPILAN] clearScreen: Membersihkan layar terminal.
-//
-// I.S. : Layar berisi tampilan sebelumnya
-// F.S. : Layar kosong bila terminal mendukung
-// Parameter: tidak ada
-//
-// Library: fmt (Print)
 func clearScreen() {
 	if useColor && isTerminal {
 		fmt.Print("\033[H\033[2J")
 	}
 }
 
-// [TAMPILAN] visibleWidth: Menghitung lebar teks tanpa kode warna ANSI.
-//
-// I.S. : text boleh mengandung kode warna
-// F.S. : Mengembalikan jumlah karakter yang terlihat
-// Parameter:
-//   - text : teks yang dihitung
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func visibleWidth(text string) int {
 	width := 0
 	inEscape := false
@@ -751,55 +522,19 @@ func visibleWidth(text string) int {
 	return width
 }
 
-// [TAMPILAN] padRight: Menambah spasi di kanan teks sampai lebar tertentu.
-//
-// I.S. : text belum diratakan
-// F.S. : Mengembalikan teks dengan spasi di kanan
-// Parameter:
-//   - text : teks asal
-//   - width : lebar yang diinginkan
-//
-// Library: strings (Repeat)
 func padRight(text string, width int) string {
 	return text + strings.Repeat(" ", max(0, width-visibleWidth(text)))
 }
 
-// [TAMPILAN] padLeft: Menambah spasi di kiri teks sampai lebar tertentu.
-//
-// I.S. : text belum diratakan
-// F.S. : Mengembalikan teks dengan spasi di kiri
-// Parameter:
-//   - text : teks asal
-//   - width : lebar yang diinginkan
-//
-// Library: strings (Repeat)
 func padLeft(text string, width int) string {
 	return strings.Repeat(" ", max(0, width-visibleWidth(text))) + text
 }
 
-// [TAMPILAN] centered: Menempatkan teks di tengah.
-//
-// I.S. : text belum diratakan
-// F.S. : Mengembalikan teks yang berada di tengah
-// Parameter:
-//   - text : teks asal
-//   - width : lebar area
-//
-// Library: strings (Repeat)
 func centered(text string, width int) string {
 	space := max(0, width-visibleWidth(text))
 	return strings.Repeat(" ", space/2) + text + strings.Repeat(" ", space-space/2)
 }
 
-// [TAMPILAN] truncate: Memotong teks yang terlalu panjang dan menambahkan tanda elipsis.
-//
-// I.S. : width >= 1
-// F.S. : Mengembalikan teks dengan panjang maksimal width
-// Parameter:
-//   - text : teks asal
-//   - width : batas panjang
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func truncate(text string, width int) string {
 	runes := []rune(text)
 	if len(runes) <= width {
@@ -808,14 +543,6 @@ func truncate(text string, width int) string {
 	return string(runes[:width-1]) + "…"
 }
 
-// [TAMPILAN] formatNumber: Memformat angka dengan titik sebagai pemisah ribuan.
-//
-// I.S. : n bilangan bulat tidak negatif
-// F.S. : Mengembalikan teks angka berpemisah ribuan
-// Parameter:
-//   - n : angka yang diformat
-//
-// Library: strconv (Itoa)
 func formatNumber(n int) string {
 	text := strconv.Itoa(n)
 	var result []byte
@@ -828,14 +555,6 @@ func formatNumber(n int) string {
 	return string(result)
 }
 
-// [TAMPILAN] formatMicro: Memformat nilai waktu dalam mikrodetik.
-//
-// I.S. : value adalah waktu dalam mikrodetik
-// F.S. : Mengembalikan teks angka 2 atau 3 desimal
-// Parameter:
-//   - value : waktu yang diformat
-//
-// Library: fmt (Sprintf)
 func formatMicro(value float64) string {
 	if value < 1 {
 		return fmt.Sprintf("%.3f", value)
@@ -843,15 +562,6 @@ func formatMicro(value float64) string {
 	return fmt.Sprintf("%.2f", value)
 }
 
-// [TAMPILAN] printBanner: Menampilkan judul aplikasi dan ringkasan dataset.
-//
-// I.S. : Data sudah dimuat
-// F.S. : Judul dan ringkasan data tampil
-// Parameter:
-//   - movieCount : jumlah film
-//   - ratingCount : jumlah rating
-//
-// Library: fmt (Println, Printf); strings (Repeat)
 func printBanner(movieCount, ratingCount int) {
 	inner := boxWidth - 2
 	fmt.Println(indent + "╔" + strings.Repeat("═", inner) + "╗")
@@ -864,15 +574,6 @@ func printBanner(movieCount, ratingCount int) {
 		indent, paint(dim, "Dataset"), separator, formatNumber(movieCount), separator, formatNumber(ratingCount))
 }
 
-// [TAMPILAN] printBox: Menampilkan teks di dalam kotak berjudul.
-//
-// I.S. : lines muat dalam lebar kotak
-// F.S. : Kotak berjudul tampil di layar
-// Parameter:
-//   - title : judul kotak
-//   - lines : baris isi kotak
-//
-// Library: fmt (Println); strings (Repeat)
 func printBox(title string, lines []string) {
 	fill := boxWidth - 5 - visibleWidth(title)
 	fmt.Println(indent + "┌─ " + paint(bold, title) + " " + strings.Repeat("─", fill) + "┐")
@@ -882,44 +583,10 @@ func printBox(title string, lines []string) {
 	fmt.Println(indent + "└" + strings.Repeat("─", boxWidth-2) + "┘")
 }
 
-// [TAMPILAN] printError: Menampilkan pesan kesalahan.
-//
-// I.S. : Pesan belum tampil
-// F.S. : Pesan kesalahan tampil
-// Parameter:
-//   - text : isi pesan
-//
-// Library: fmt (Println)
-func printError(text string) { fmt.Println(indent + paint(red, "✗ "+text)) }
-
-// [TAMPILAN] printSuccess: Menampilkan pesan berhasil.
-//
-// I.S. : Pesan belum tampil
-// F.S. : Pesan berhasil tampil
-// Parameter:
-//   - text : isi pesan
-//
-// Library: fmt (Println)
+func printError(text string)   { fmt.Println(indent + paint(red, "✗ "+text)) }
 func printSuccess(text string) { fmt.Println(indent + paint(green, "✓ "+text)) }
+func printInfo(text string)    { fmt.Println(indent + paint(dim, text)) }
 
-// [TAMPILAN] printInfo: Menampilkan pesan informasi.
-//
-// I.S. : Pesan belum tampil
-// F.S. : Pesan informasi tampil
-// Parameter:
-//   - text : isi pesan
-//
-// Library: fmt (Println)
-func printInfo(text string) { fmt.Println(indent + paint(dim, text)) }
-
-// [TAMPILAN] inputLabel: Membuat label untuk baris input.
-//
-// I.S. : Label belum dibuat
-// F.S. : Mengembalikan label input
-// Parameter:
-//   - text : isi pertanyaan
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func inputLabel(text string) string {
 	return indent + paint(cyan, "›") + " " + text + ": "
 }
@@ -929,15 +596,6 @@ type column struct {
 	alignRight bool
 }
 
-// [TAMPILAN] renderTable: Menggambar tabel dengan garis pembatas.
-//
-// I.S. : Setiap baris punya sel sebanyak jumlah kolom
-// F.S. : Tabel tampil di layar
-// Parameter:
-//   - columns : judul dan perataan kolom
-//   - rows : isi tabel
-//
-// Library: strings (Repeat, Join); fmt (Println)
 func renderTable(columns []column, rows [][]string) {
 	widths := make([]int, len(columns))
 	headers := make([]string, len(columns))
@@ -984,15 +642,6 @@ func renderTable(columns []column, rows [][]string) {
 	fmt.Println(border("└", "┴", "┘"))
 }
 
-// [TAMPILAN] printTopMovies: Menampilkan tabel film teratas.
-//
-// I.S. : movies sudah terurut
-// F.S. : Tabel film teratas tampil
-// Parameter:
-//   - movies : daftar film
-//   - count : jumlah maksimal yang ditampilkan
-//
-// Library: strconv (Itoa); fmt (Sprintf)
 func printTopMovies(movies []Movie, count int) {
 	rows := make([][]string, 0, count)
 	for i := 0; i < count && i < len(movies); i++ {
@@ -1010,16 +659,6 @@ func printTopMovies(movies []Movie, count int) {
 	}, rows)
 }
 
-// [TAMPILAN] perNLogN: Menghitung waktu dibagi n log n (dalam ns) untuk melihat pola Θ(n
-// log n).
-//
-// I.S. : us adalah waktu terukur
-// F.S. : Mengembalikan teks ns/(n lg n), atau "-" bila n < 2
-// Parameter:
-//   - us : waktu dalam mikrodetik
-//   - n : ukuran input
-//
-// Library: fmt (Sprintf); math (Log2)
 func perNLogN(us float64, n int) string {
 	if n < 2 {
 		return "-"
@@ -1027,15 +666,6 @@ func perNLogN(us float64, n int) string {
 	return fmt.Sprintf("%.2f", us*1000/(float64(n)*math.Log2(float64(n))))
 }
 
-// [TAMPILAN] fasterLabel: Membuat label algoritma mana yang lebih cepat dan berapa kali
-// lipat.
-//
-// I.S. : r berisi satu hasil pengukuran
-// F.S. : Mengembalikan label pemenang, atau "-" bila tidak bisa dibandingkan
-// Parameter:
-//   - r : hasil untuk satu ukuran
-//
-// Library: fmt (Sprintf)
 func fasterLabel(r Result) string {
 	if r.N < 2 || r.RecursiveUS <= 0 || r.IterativeUS <= 0 {
 		return "-"
@@ -1046,15 +676,6 @@ func fasterLabel(r Result) string {
 	return paint(orange, fmt.Sprintf("Rekursif %.2f×", r.IterativeUS/r.RecursiveUS))
 }
 
-// [TAMPILAN] printResultsTable: Menampilkan tabel perbandingan running time iteratif dan
-// rekursif.
-//
-// I.S. : results berisi hasil pengukuran
-// F.S. : Tabel perbandingan tampil
-// Parameter:
-//   - results : data running time
-//
-// Library: strconv (Itoa)
 func printResultsTable(results []Result) {
 	rows := make([][]string, 0, len(results))
 	for _, r := range results {
@@ -1074,14 +695,6 @@ func printResultsTable(results []Result) {
 	printInfo("lg = log2. Bila ns/(n·lg n) kira-kira konstan, waktu tumbuh sebagai Θ(n log n).")
 }
 
-// [TAMPILAN] printSummary: Menampilkan ringkasan hasil perbandingan.
-//
-// I.S. : results berisi hasil pengukuran
-// F.S. : Ringkasan tampil bila ada ukuran n >= 2
-// Parameter:
-//   - results : data running time
-//
-// Library: fmt (Printf)
 func printSummary(results []Result) {
 	counted, iterativeFaster := 0, 0
 	ratioSum := 0.0
@@ -1103,13 +716,6 @@ func printSummary(results []Result) {
 		indent, paint(bold, "Ringkasan:"), iterativeFaster, counted, ratioSum/float64(counted))
 }
 
-// [MENU] menuGuide: Menu 5: menjelaskan cara pakai dan istilah untuk pengguna baru.
-//
-// I.S. : Pengguna memilih menu 5
-// F.S. : Panduan tampil; mengembalikan true
-// Parameter: tidak ada
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func menuGuide() bool {
 	screen("Panduan")
 	printBox("CARA PAKAI", []string{
@@ -1129,16 +735,6 @@ func menuGuide() bool {
 	return true
 }
 
-// [TAMPILAN] bar: Membuat satu batang grafik dari karakter blok.
-//
-// I.S. : value antara 0 dan maxValue
-// F.S. : Mengembalikan teks batang grafik
-// Parameter:
-//   - value : nilai batang
-//   - maxValue : nilai terbesar
-//   - width : panjang maksimal batang
-//
-// Library: math (Round); strings (Repeat)
 func bar(value, maxValue float64, width int) string {
 	if maxValue <= 0 {
 		return ""
@@ -1151,14 +747,6 @@ func bar(value, maxValue float64, width int) string {
 	return strings.Repeat("█", eighths/8) + partial[eighths%8]
 }
 
-// [TAMPILAN] printBarChart: Menampilkan grafik batang running time di terminal.
-//
-// I.S. : results tidak kosong
-// F.S. : Grafik batang tampil (maksimal 12 ukuran)
-// Parameter:
-//   - results : data running time
-//
-// Library: fmt (Println, Sprintf, Printf)
 func printBarChart(results []Result) {
 	maxUS := 0.0
 	for _, r := range results {
@@ -1188,16 +776,6 @@ func printBarChart(results []Result) {
 	fmt.Println()
 }
 
-// [TAMPILAN] showProgress: Menampilkan progress bar saat pengukuran.
-//
-// I.S. : Pengukuran sedang berjalan
-// F.S. : Baris progres diperbarui
-// Parameter:
-//   - done : ukuran ke berapa
-//   - total : banyak ukuran
-//   - n : ukuran saat ini
-//
-// Library: fmt (Sprintf, Print, Println); strings (Repeat)
 func showProgress(done, total, n int) {
 	const width = 24
 	filled := done * width / total
@@ -1210,20 +788,13 @@ func showProgress(done, total, n int) {
 	}
 }
 
-// [TAMPILAN] clearProgress: Menghapus baris progress bar.
-//
-// I.S. : Baris progres mungkin masih tampil
-// F.S. : Baris progres terhapus di terminal
-// Parameter: tidak ada
-//
-// Library: fmt (Print); strings (Repeat)
 func clearProgress() {
 	if isTerminal {
 		fmt.Print("\r" + strings.Repeat(" ", 72) + "\r")
 	}
 }
 
-// ------------------------------------------------------------ Menu
+// Menu
 
 type Algorithm struct {
 	Name  string
@@ -1231,26 +802,10 @@ type Algorithm struct {
 	Sort  func([]Movie) []Movie
 }
 
-// [MENU] Label: Mengembalikan nama algoritma yang sudah diberi warna.
-//
-// I.S. : a berisi nama dan warna algoritma
-// F.S. : Mengembalikan nama berwarna
-// Parameter:
-//   - a : algoritma yang dipilih
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func (a Algorithm) Label() string {
 	return paint(a.Color, a.Name)
 }
 
-// [MENU] prompt: Menampilkan pertanyaan dan membaca satu baris input pengguna.
-//
-// I.S. : Menunggu input pengguna
-// F.S. : Mengembalikan teks input dan true, atau false bila input habis
-// Parameter:
-//   - text : pertanyaan yang ditampilkan
-//
-// Library: fmt (Print); os (Stdin); strings (TrimSpace)
 func prompt(text string) (string, bool) {
 	fmt.Print(text)
 
@@ -1274,24 +829,10 @@ func prompt(text string) (string, bool) {
 	return strings.TrimSpace(string(line)), true
 }
 
-// [MENU] pause: Menunggu pengguna menekan Enter sebelum kembali ke menu.
-//
-// I.S. : Hasil sedang tampil
-// F.S. : Pengguna sudah menekan Enter
-// Parameter: tidak ada
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func pause() {
 	prompt(indent + paint(dim, "Tekan Enter untuk kembali ke menu..."))
 }
 
-// [MENU] askAlgorithm: Meminta pengguna memilih iteratif atau rekursif.
-//
-// I.S. : Algoritma belum dipilih
-// F.S. : Mengembalikan algoritma dan true, atau false bila kembali
-// Parameter: tidak ada
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func askAlgorithm() (Algorithm, bool) {
 	printBox("LANGKAH: PILIH CARA MENGURUTKAN", []string{
 		paint(bold+blue, "[1]") + "  Iteratif  " + paint(dim, "memakai perulangan"),
@@ -1316,14 +857,6 @@ func askAlgorithm() (Algorithm, bool) {
 	}
 }
 
-// [MENU] askSize: Meminta satu ukuran input n yang valid.
-//
-// I.S. : maxN >= 1
-// F.S. : Mengembalikan n valid dan true, atau false bila kembali
-// Parameter:
-//   - maxN : jumlah film tersedia
-//
-// Library: fmt (Println, Sprintf); strconv (Atoi)
 func askSize(maxN int) (int, bool) {
 	fmt.Println()
 	def := min(1000, maxN)
@@ -1345,16 +878,6 @@ func askSize(maxN int) (int, bool) {
 	}
 }
 
-// [MENU] parseSizes: Mengubah teks daftar ("1,10,20") atau rentang awal:akhir:langkah
-// ("100:1000:100") menjadi daftar ukuran.
-//
-// I.S. : text diketik pengguna
-// F.S. : Mengembalikan daftar ukuran naik, atau error
-// Parameter:
-//   - text : daftar atau rentang ukuran
-//   - maxN : batas ukuran
-//
-// Library: fmt (Errorf); strings (Split, TrimSpace); strconv (Atoi)
 func parseSizes(text string, maxN int) ([]int, error) {
 	var sizes []int
 	add := func(n int) error {
@@ -1407,14 +930,6 @@ func parseSizes(text string, maxN int) ([]int, error) {
 	return sizes, nil
 }
 
-// [MENU] defaultSizes: Menyediakan daftar ukuran input bawaan.
-//
-// I.S. : maxN >= 1
-// F.S. : Mengembalikan daftar ukuran bawaan sampai maxN
-// Parameter:
-//   - maxN : jumlah film tersedia
-//
-// Library: - (tanpa library, hanya fitur bawaan Go)
 func defaultSizes(maxN int) []int {
 	var sizes []int
 	for _, n := range []int{1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000} {
@@ -1428,15 +943,6 @@ func defaultSizes(maxN int) []int {
 	return sizes
 }
 
-// [MENU] menuSortOnce: Menu 1: menjalankan sorting dengan algoritma dan n pilihan
-// pengguna. Mengembalikan false bila pengguna memilih kembali.
-//
-// I.S. : Data film sudah dimuat
-// F.S. : Hasil tampil (true), atau kembali ke menu (false)
-// Parameter:
-//   - movies : seluruh data film
-//
-// Library: fmt (Println, Sprintf)
 func menuSortOnce(movies []Movie) bool {
 	screen("Coba urutkan film")
 	algorithm, ok := askAlgorithm()
@@ -1464,14 +970,6 @@ func menuSortOnce(movies []Movie) bool {
 	return true
 }
 
-// [MENU] askSizes: Meminta beberapa ukuran input, diulang sampai valid.
-//
-// I.S. : maxN >= 1
-// F.S. : Mengembalikan daftar ukuran dan true, atau false bila kembali
-// Parameter:
-//   - maxN : jumlah film tersedia
-//
-// Library: fmt (Sprintf)
 func askSizes(maxN int) ([]int, bool) {
 	defaults := defaultSizes(maxN)
 	printBox("LANGKAH: PILIH JUMLAH FILM YANG DIUJI", []string{
@@ -1499,15 +997,6 @@ func askSizes(maxN int) ([]int, bool) {
 	}
 }
 
-// [MENU] menuBenchmark: Menu 2: membandingkan iteratif dan rekursif, menampilkan tabel
-// dan grafik, lalu menyimpan CSV dan SVG.
-//
-// I.S. : Data film sudah dimuat
-// F.S. : Perbandingan tampil dan file tersimpan, atau pesan gagal; false bila kembali
-// Parameter:
-//   - movies : seluruh data film
-//
-// Library: fmt (Println)
 func menuBenchmark(movies []Movie) bool {
 	screen("Bandingkan kecepatan")
 	sizes, ok := askSizes(len(movies))
@@ -1547,15 +1036,6 @@ func menuBenchmark(movies []Movie) bool {
 	return true
 }
 
-// [MENU] menuCases: Menu 3: menguji kasus terbaik, rata-rata, dan terburuk, lalu
-// menyimpan CSV dan SVG.
-//
-// I.S. : Data film sudah dimuat
-// F.S. : Hasil tiga kasus tampil dan tersimpan, atau pesan gagal; false bila kembali
-// Parameter:
-//   - movies : seluruh data film
-//
-// Library: fmt (Println, Sprintf); strconv (Itoa)
 func menuCases(movies []Movie) bool {
 	screen("Uji susunan data")
 	printInfo("Terbaik/terburuk = data disusun ulang agar perbandingan minimum/maksimum.")
@@ -1640,15 +1120,6 @@ func menuCases(movies []Movie) bool {
 	return true
 }
 
-// [DATA / FILE] writeCSV: Menulis baris-baris data ke file CSV.
-//
-// I.S. : records berisi baris data
-// F.S. : File CSV tertulis, atau mengembalikan error
-// Parameter:
-//   - path : nama file hasil
-//   - records : baris dan kolom data
-//
-// Library: os (Create); encoding/csv (NewWriter)
 func writeCSV(path string, records [][]string) error {
 	file, err := os.Create(path)
 	if err != nil {
@@ -1658,14 +1129,6 @@ func writeCSV(path string, records [][]string) error {
 	return csv.NewWriter(file).WriteAll(records)
 }
 
-// [MENU] menuSaveCSV: Menu 4: mengurutkan seluruh film dan menyimpannya ke CSV.
-//
-// I.S. : Data film sudah dimuat
-// F.S. : File terurut tersimpan atau pesan gagal; false bila kembali
-// Parameter:
-//   - movies : seluruh data film
-//
-// Library: time (Now, Since); fmt (Println, Sprintf)
 func menuSaveCSV(movies []Movie) bool {
 	screen("Simpan ke file")
 	algorithm, ok := askAlgorithm()
@@ -1699,14 +1162,6 @@ func menuSaveCSV(movies []Movie) bool {
 	return true
 }
 
-// [MENU] screen: Membersihkan layar dan menampilkan judul halaman.
-//
-// I.S. : Layar berisi tampilan sebelumnya
-// F.S. : Layar berganti dengan judul halaman baru
-// Parameter:
-//   - title : judul halaman
-//
-// Library: fmt (Println); strings (Repeat)
 func screen(title string) {
 	clearScreen()
 	fmt.Println()
@@ -1715,13 +1170,6 @@ func screen(title string) {
 	fmt.Println()
 }
 
-// [MENU] printMenu: Menampilkan daftar menu utama.
-//
-// I.S. : Menu belum tampil
-// F.S. : Daftar menu utama tampil
-// Parameter: tidak ada
-//
-// Library: fmt (Println)
 func printMenu() {
 	item := func(key, title string) string { return paint(bold+cyan, "["+key+"]") + "  " + paint(bold, title) }
 	note := func(text string) string { return "     " + paint(dim, text) }
@@ -1741,13 +1189,6 @@ func printMenu() {
 	})
 }
 
-// [MENU] main: Titik awal program: memuat data lalu menjalankan perulangan menu utama.
-//
-// I.S. : Program baru dijalankan, data belum dimuat
-// F.S. : Program selesai saat pengguna keluar, atau berhenti bila data gagal dimuat
-// Parameter: tidak ada
-//
-// Library: os (Args, Exit); fmt (Println)
 func main() {
 	dataDir := "."
 	if len(os.Args) > 1 {
